@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orquestra de Agentes</title>
+<meta name="claude:search" content="Cena 3D interativa em que 12 agentes de IA de uma empresa de aviamentos aparecem como carretéis de linha, regidos por uma pessoa. Cada fio é um fluxo de trabalho, cada nó é um agente que parou e chamou alguém, e o botão dourado espera um sim. Dá para tocar nos fios, abrir cada agente, dar um nó e reger. É uma simulação dos fluxos reais, sem dado de cliente.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cena 3D interativa: 12 agentes de IA de uma empresa de aviamentos viram carretéis de linha, regidos por uma pessoa. Cada fio é um fluxo de trabalho, cada nó é um agente que parou e chamou alguém."> <link rel="canonical" href="https://mandelli05.github.io/orquestra-de-agentes/"> <meta property="og:type" content="website"> <meta property="og:locale" content="pt_BR"> <meta property="og:url" content="https://mandelli05.github.io/orquestra-de-agentes/"> <meta property="og:title" content="Orquestra de Agentes"> <meta property="og:description" content="12 agentes de IA de uma empresa de aviamentos, regidos por uma pessoa. Passe o dedo nos fios e dê um nó num agente."> <meta property="og:image" content="https://mandelli05.github.io/orquestra-de-agentes/docs/capa.jpg"> <meta property="og:image:width" content="1200"> <meta property="og:image:height" content="630"> <meta property="og:image:alt" content="Doze robôs em forma de carretel de linha, num palco escuro, ligados por fios coloridos à agulha de uma pessoa vista de costas."> <meta name="twitter:card" content="summary_large_image"> <meta name="author" content="Matheus Mandelli"> <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23dcab5e'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23b9853a' stroke-width='2'/%3E%3Cg fill='%2312050a'%3E%3Ccircle cx='12' cy='12' r='2.300'/%3E%3Ccircle cx='20' cy='12' r='2.300'/%3E%3Ccircle cx='12' cy='20' r='2.300'/%3E%3Ccircle cx='20' cy='20' r='2.300'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0407">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<canvas id="cena" aria-hidden="true"></canvas>
+<div class="veu" aria-hidden="true"></div>
+
+<!-- ENTRADA: aparece na primeira pintura, antes de qualquer script -->
+<section id="entrada" class="entrada" aria-labelledby="titulo">
+  <div class="fio" aria-hidden="true"><i></i></div>
+  <h1 id="titulo" class="titulo">Orquestra <span>de Agentes</span></h1>
+  <div class="convite">
+    <p class="avesso">O cliente vê o bordado. <span>Aqui você vê o avesso.</span></p>
+    <button id="puxar" class="puxar" type="button"><i class="casa" aria-hidden="true"></i><span>Puxar o fio</span><i class="casa" aria-hidden="true"></i></button>
+    <button id="mudo" class="discreto" type="button">entrar sem som</button>
+    <p id="preparo" class="preparo" role="status">Preparando o palco</p>
+    <button id="calma-entrada" class="chave" type="button" role="switch" aria-checked="false" hidden><i aria-hidden="true"></i><span>Movimento calmo</span></button>
+  </div>
+</section>
+<button id="pular" class="discreto pular" type="button" hidden>Pular a abertura</button>
+
+<!-- A PEÇA -->
+<main id="peca" class="peca" hidden>
+  <header class="topo">
+    <h2 class="marca">Orquestra de Agentes</h2>
+    <button id="som" class="redondo" type="button" aria-pressed="false" aria-label="Ligar o som"><svg aria-hidden="true"><use href="#i-som"/></svg></button>
+    <button id="pausa" class="redondo" type="button" aria-pressed="false" aria-label="Pausar"><svg aria-hidden="true"><use href="#i-pausa"/></svg></button>
+    <button id="mais" class="redondo" type="button" aria-haspopup="dialog" aria-label="Mais sobre a peça"><svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+  </header>
+
+  <div id="agentes" class="agentes" role="group" aria-label="Os 12 agentes no palco. Use as setas para trocar de agente e Enter para abrir."></div>
+  <div id="etiquetas" class="etiquetas" aria-hidden="true"></div>
+  <div id="alcance" class="alcance" aria-hidden="true"></div>
+
+  <!-- um agente de perto -->
+  <aside id="solo" class="cartao solo" role="region" aria-labelledby="solo-nome" tabindex="-1" hidden>
+    <div class="solo-cabeca">
+      <p class="rotulo"><i id="solo-cor" class="conta" aria-hidden="true"></i><span id="solo-naipe"></span><span id="solo-estado" class="estado"></span></p>
+      <h2 id="solo-nome"></h2>
+      <button id="solo-fecha" class="redondo fecha" type="button" aria-label="Fechar e voltar ao palco"><svg aria-hidden="true"><use href="#i-fecha"/></svg></button>
+    </div>
+    <div class="solo-corpo" id="solo-corpo" tabindex="0" role="group" aria-label="O trabalho deste agente">
+      <p id="solo-faz" class="faz"></p>
+      <ol id="solo-etapas" class="etapas"></ol>
+      <dl>
+        <dt>Quando roda</dt><dd id="solo-quando"></dd>
+        <dt>Onde ele para</dt><dd id="solo-limite" class="limite"></dd>
+      </dl>
+    </div>
+    <div id="solo-pe" class="solo-pe">
+      <button id="solo-ant" class="redondo" type="button" aria-label="Agente anterior"><svg aria-hidden="true"><use href="#i-seta"/></svg></button>
+      <button id="solo-no" class="pilula cheia" type="button"><svg aria-hidden="true"><use href="#i-no"/></svg><span>Dar um nó nele</span></button>
+      <button id="solo-prox" class="redondo vira" type="button" aria-label="Próximo agente"><svg aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </div>
+    <div id="solo-chamado" class="solo-chamado" hidden></div>
+  </aside>
+
+  <div id="pe" class="pe">
+    <p id="dica" class="dica" hidden><svg aria-hidden="true"><use href="#i-dedo"/></svg><span></span></p>
+    <p id="bilhete" class="bilhete" hidden></p>
+
+    <!-- precisa de você: o único lugar com a cor brasa -->
+    <section id="chamado" class="cartao chamado" aria-labelledby="chamado-quem" hidden>
+      <div class="chamado-texto">
+        <p class="rotulo"><i class="brasa" aria-hidden="true"></i><span id="chamado-quem"></span></p>
+        <p id="chamado-motivo" class="motivo"></p>
+        <p class="espera"><span id="chamado-tempo"></span> <span id="chamado-onde"></span></p>
+      </div>
+      <div class="decide">
+        <button id="chamado-sim" class="grande sim" type="button"></button>
+        <button id="chamado-nao" class="grande nao" type="button"></button>
+      </div>
+      <i id="chamado-linha" class="paciencia" aria-hidden="true"></i>
+    </section>
+
+    <div class="linha-a">
+      <div class="fala">
+        <p id="frase" class="frase"></p>
+        <p id="placar" class="placar"><span id="placar-a"></span><span id="placar-b"></span></p>
+      </div>
+      <div id="acoes" class="acoes" role="group" aria-label="O que você pode fazer">
+        <button id="b-no" class="pilula cheia" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-no"/></svg><span>Dar um nó</span></button>
+        <button id="b-todos" class="pilula" type="button"><svg aria-hidden="true"><use href="#i-todos"/></svg><span>Todos<b> juntos</b></span></button>
+        <button id="b-reger" class="pilula" type="button"><svg aria-hidden="true"><use href="#i-agulha"/></svg><span>Reger</span></button>
+        <button id="b-vira" class="pilula" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-vira"/></svg><span>Virar<b> o bordado</b></span></button>
+      </div>
+      <button id="soltar" class="pilula cheia soltar" type="button" hidden><svg aria-hidden="true"><use href="#i-agulha"/></svg><span>Soltar a batuta</span></button>
+    </div>
+    <div class="linha-b">
+      <div id="fluxos" class="fluxos" role="group" aria-label="Fluxos de trabalho"></div>
+      <p class="rodape">Simulação dos fluxos reais, em ritmo acelerado.</p>
+    </div>
+  </div>
+
+  <!-- escolher em quem dar o nó -->
+  <section id="nos" class="folha" role="dialog" aria-modal="true" aria-labelledby="nos-titulo" hidden>
+    <div class="cartao">
+      <button class="redondo fecha" type="button" data-fecha aria-label="Fechar"><svg aria-hidden="true"><use href="#i-fecha"/></svg></button>
+      <h2 id="nos-titulo">Atrapalhe um agente e veja quem percebe.</h2>
+      <p>Escolha um. Ele para no limite dele e chama você. Os outros seguem.</p>
+      <div id="nos-lista" class="nos-lista"></div>
+      <button id="sorteia" class="pilula cheia" type="button"><svg aria-hidden="true"><use href="#i-no"/></svg><span>Sortear um</span></button>
+    </div>
+  </section>
+
+  <!-- sobre a peça -->
+  <section id="sobre" class="folha sobre" role="dialog" aria-modal="true" aria-labelledby="sobre-titulo" hidden>
+    <div class="cartao">
+      <button class="redondo fecha" type="button" data-fecha aria-label="Fechar"><svg aria-hidden="true"><use href="#i-fecha"/></svg></button>
+      <h2 id="sobre-titulo">O que é isto</h2>
+      <p>São 12 agentes de IA que trabalham para uma empresa de aviamentos: linha, botão, agulha. Eu cuido deles.</p>
+      <p>As etapas e os limites são os reais. O ritmo é acelerado e não há dado de cliente.</p>
+      <p>Agente bom faz o combinado e sabe a hora de chamar alguém. É isso que a cena mostra.</p>
+      <p>Ela também foi feita assim: 12 agentes pesquisaram, 8 desenharam e uma pessoa regeu.</p>
+      <button id="calma" class="chave" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i><span>Movimento calmo</span></button>
+      <p class="teclas"><span><kbd>Espaço</kbd> pausa</span><span><kbd>M</kbd> som</span><span><kbd>T</kbd> todos juntos</span><span><kbd>Esc</kbd> volta</span></p>
+      <p class="assina">Matheus Mandelli, engenheiro de IA</p>
+      <p class="elos"><a href="https://www.linkedin.com/in/matheusmandelli" target="_blank" rel="noopener">LinkedIn</a><a href="https://mandelli05.github.io" target="_blank" rel="noopener">Meu portfólio</a><a href="https://github.com/mandelli05/orquestra-de-agentes" target="_blank" rel="noopener">Código no GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<!-- sem vídeo: preenchida por interface.js com os 12 agentes e os fluxos -->
+<main id="semvideo" class="semvideo" hidden></main>
+<p id="avisos" class="so-leitor" aria-live="polite"></p>
+<noscript><p class="semjs">Esta peça é uma cena em 3D e precisa de JavaScript para tocar.</p></noscript>
+
+<svg class="so-leitor" aria-hidden="true" focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.200 9.500z"/><path class="ondas" d="M15.200 9.200c1.300 1.600 1.300 4 0 5.600M17.900 6.800c2.600 3 2.600 7.400 0 10.400"/><path class="risco" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path class="barras" d="M9 6.500v11M15 6.500v11"/><path class="toca" d="M8.500 6v12l9.500-6z"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.400 9.400h.01M14.600 9.400h.01M9.400 14.600h.01M14.600 14.600h.01" stroke-width="2.600"/></symbol>
+    <symbol id="i-fecha" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><path d="M2.500 15.500c5 0 6.500-1.500 9-5 1.800-2.500 5.500-3.300 6.300-.6.900 3-3.300 4.600-6 2.600-2.600-2-5.400-4.600-7-2.500-1.300 1.900 1.300 4 4 3 1.200-.4 2-1.200 2.700-2M13 13.600c2.200 1.700 4.700 1.900 8.500 1.900"/></symbol>
+    <symbol id="i-todos" viewBox="0 0 24 24"><path d="M12 19.500L3.500 9M12 19.500L8 6M12 19.500V5M12 19.500L16 6M12 19.500L20.500 9"/></symbol>
+    <symbol id="i-agulha" viewBox="0 0 24 24"><path d="M4 20L16.200 7.800M15 9c-1.300-1.300 2.700-6 4.300-4.300C20.900 6.300 16.300 10.300 15 9z"/><path d="M17.800 6.200c-3-3.200-7.300-2.700-9.300-.7s-1 4.500-4.500 5"/></symbol>
+    <symbol id="i-vira" viewBox="0 0 24 24"><path d="M5 7.500h14v9H5z"/><path d="M12 4.500v15" stroke-dasharray="1.800 2.600"/><path d="M8 20.500c-2 0-3.500-.8-4.500-2M16 3.500c2 0 3.500.8 4.500 2"/></symbol>
+    <symbol id="i-dedo" viewBox="0 0 48 24"><path class="cordas" d="M12 2v20M24 2v20M36 2v20"/><circle class="dedo" cx="24" cy="12" r="4.500" fill="currentColor" stroke="none"/></symbol>
+  </g>
+</svg>
+
+<!-- as fontes vêm depois do conteúdo, para não segurar a primeira pintura -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+
+<!-- defer: cada arquivo roda na ordem, e um que falte não derruba os outros -->
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script defer src="js/nucleo.js"></script>
+<script defer src="js/render.js"></script>
+<script defer src="js/dados.js"></script>
+<script defer src="js/luz.js"></script>
+<script defer src="js/regente.js"></script>
+<script defer src="js/palco.js"></script>
+<script defer src="js/maestro.js"></script>
+<script defer src="js/botao.js"></script>
+<script defer src="js/robos.js"></script>
+<script defer src="js/linhas.js"></script>
+<script defer src="js/tapecaria.js"></script>
+<script defer src="js/aros.js"></script>
+<script defer src="js/estudio.js"></script>
+<script defer src="js/som.js"></script>
+<script defer src="js/cinema.js"></script>
+<script defer src="js/interface.js"></script>
+<script defer src="js/principal.js"></script>
+<script>
+/* roda depois de todos os arquivos acima; o clique dado antes disso fica guardado */
+(function () {
+  function guarda(e) { var b = e.target.closest && e.target.closest('#puxar,#mudo'); if (b && !window.PEDIDO) { window.PEDIDO = b.id; document.getElementById('entrada').classList.add('pedido'); } }
+  document.addEventListener('click', guarda);
+  document.addEventListener('DOMContentLoaded', function () { if (window.ORQ && ORQ.abrePeca) ORQ.abrePeca(); });
+})();
+</script>
+</body>
+</html>
